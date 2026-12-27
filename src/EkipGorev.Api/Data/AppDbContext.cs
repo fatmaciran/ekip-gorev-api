@@ -47,6 +47,11 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
             task.HasOne(t => t.Assignee).WithMany().HasForeignKey(t => t.AssigneeId).OnDelete(DeleteBehavior.Restrict);
             task.HasMany(t => t.SubTasks).WithOne().HasForeignKey(s => s.TaskItemId);
             task.HasMany(t => t.StatusChanges).WithOne().HasForeignKey(c => c.TaskItemId);
+
+            // İş yükü raporunun okuduğu bütün sütunları içerir; rapor görev tablosuna hiç gitmez.
+            // İlk iki sütun, aktif görev sayımını ve kişi/durum filtresini de hızlandırır.
+            task.HasIndex(t => new { t.AssigneeId, t.Status, t.DueDate, t.StartedAt, t.CompletedAt })
+                .HasDatabaseName("IX_Tasks_Workload");
         });
 
         modelBuilder.Entity<SubTask>()

@@ -15,6 +15,7 @@ builder.Services.AddScoped<TaskService>();
 builder.Services.AddScoped<TaskStatusService>();
 builder.Services.AddScoped<SubTaskService>();
 builder.Services.AddScoped<WorkloadReportService>();
+builder.Services.AddScoped<SampleDataSeeder>();
 builder.Services.AddSingleton(TimeProvider.System);
 
 builder.Services.AddControllers().AddJsonOptions(options =>
@@ -44,6 +45,15 @@ var app = builder.Build();
 using (var scope = app.Services.CreateScope())
 {
     await scope.ServiceProvider.GetRequiredService<AppDbContext>().Database.MigrateAsync();
+
+    // Örnek veri komutu: dotnet run --project src/EkipGorev.Api -- seed [görev sayısı]
+    if (args is ["seed", ..])
+    {
+        var taskCount = args.Length > 1 ? int.Parse(args[1]) : SampleDataSeeder.DefaultTaskCount;
+        await scope.ServiceProvider.GetRequiredService<SampleDataSeeder>().SeedAsync(taskCount);
+        Console.WriteLine($"{taskCount} örnek görev eklendi.");
+        return;
+    }
 }
 
 app.UseExceptionHandler();
