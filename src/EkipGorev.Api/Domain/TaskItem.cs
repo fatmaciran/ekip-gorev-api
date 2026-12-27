@@ -51,4 +51,28 @@ public class TaskItem
     {
         AssigneeId = assigneeId;
     }
+
+    public SubTask AddSubTask(string title)
+    {
+        // Aksi halde Done durumundaki bir görevin tamamlanmamış alt görevi olabilirdi.
+        if (Status == TaskItemStatus.Done)
+        {
+            throw new DomainException(ErrorKind.Conflict, "task_already_done",
+                "Tamamlanmış bir göreve alt görev eklenemez.");
+        }
+
+        var subTask = new SubTask(title);
+        _subTasks.Add(subTask);
+        return subTask;
+    }
+
+    public SubTask CompleteSubTask(int subTaskId)
+    {
+        var subTask = _subTasks.SingleOrDefault(s => s.Id == subTaskId)
+            ?? throw new DomainException(ErrorKind.NotFound, "subtask_not_found",
+                $"Bu görevin Id değeri {subTaskId} olan bir alt görevi yok.");
+
+        subTask.Complete();
+        return subTask;
+    }
 }

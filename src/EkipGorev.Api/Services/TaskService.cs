@@ -34,7 +34,7 @@ public class TaskService(AppDbContext db, TimeProvider clock)
 
     public async Task<TaskResponse> GetAsync(int id, CancellationToken ct) =>
         await db.Tasks.Where(t => t.Id == id).Select(TaskResponse.FromTask).SingleOrDefaultAsync(ct)
-        ?? throw TaskNotFound(id);
+        ?? throw TaskLookup.NotFound(id);
 
     public async Task<TaskResponse> CreateAsync(SaveTaskRequest request, CancellationToken ct)
     {
@@ -56,7 +56,7 @@ public class TaskService(AppDbContext db, TimeProvider clock)
 
     public async Task<TaskResponse> UpdateAsync(int id, SaveTaskRequest request, CancellationToken ct)
     {
-        var task = await FindAsync(id, ct);
+        var task = await db.Tasks.FindTaskAsync(id, ct);
         await EnsureAssigneeExistsAsync(request.AssigneeId!.Value, ct);
 
         task.UpdateDetails(request.Title, request.Description, request.Priority!.Value, request.DueDate!.Value);
@@ -72,12 +72,9 @@ public class TaskService(AppDbContext db, TimeProvider clock)
         var deletedCount = await db.Tasks.Where(t => t.Id == id).ExecuteDeleteAsync(ct);
         if (deletedCount == 0)
         {
-            throw TaskNotFound(id);
+            throw TaskLookup.NotFound(id);
         }
     }
-
-    private async Task<TaskItem> FindAsync(int id, CancellationToken ct) =>
-        await db.Tasks.SingleOrDefaultAsync(t => t.Id == id, ct) ?? throw TaskNotFound(id);
 
     private async Task EnsureAssigneeExistsAsync(int assigneeId, CancellationToken ct)
     {
@@ -87,7 +84,4 @@ public class TaskService(AppDbContext db, TimeProvider clock)
                 $"Görev atanamadı: Id değeri {assigneeId} olan bir kullanıcı yok.");
         }
     }
-
-    private static DomainException TaskNotFound(int id) =>
-        new(ErrorKind.NotFound, "task_not_found", $"Id değeri {id} olan bir görev yok.");
 }

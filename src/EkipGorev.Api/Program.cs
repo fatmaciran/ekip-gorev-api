@@ -12,6 +12,7 @@ builder.Services.AddDbContext<AppDbContext>((services, options) =>
 
 builder.Services.AddScoped<CurrentUser>();
 builder.Services.AddScoped<TaskService>();
+builder.Services.AddScoped<SubTaskService>();
 builder.Services.AddSingleton(TimeProvider.System);
 
 builder.Services.AddControllers().AddJsonOptions(options =>

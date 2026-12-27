@@ -13,4 +13,6 @@ public class SubTask
     {
         Title = title;
     }
+
+    public void Complete() => IsCompleted = true;
 }

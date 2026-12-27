@@ -22,6 +22,16 @@ public static class ApiClientExtensions
         return (await response.ReadJsonAsync()).GetProperty("id").GetInt32();
     }
 
+    public static async Task<int> AddSubTaskAsync(this HttpClient client, int taskId, string title = "Alt görev")
+    {
+        var response = await client.PostAsJsonAsync($"/api/tasks/{taskId}/subtasks", new { title });
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+        return (await response.ReadJsonAsync()).GetProperty("id").GetInt32();
+    }
+
+    public static Task<HttpResponseMessage> CompleteSubTaskAsync(this HttpClient client, int taskId, int subTaskId) =>
+        client.PostAsync($"/api/tasks/{taskId}/subtasks/{subTaskId}/complete", null);
+
     public static Task<JsonElement> ReadJsonAsync(this HttpResponseMessage response) =>
         response.Content.ReadFromJsonAsync<JsonElement>();
 

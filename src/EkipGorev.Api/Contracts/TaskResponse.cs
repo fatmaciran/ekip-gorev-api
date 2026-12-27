@@ -14,7 +14,8 @@ public record TaskResponse(
     TaskItemStatus Status,
     DateTime CreatedAt,
     DateTime? StartedAt,
-    DateTime? CompletedAt)
+    DateTime? CompletedAt,
+    IReadOnlyList<SubTaskResponse> SubTasks)
 {
     /// <summary>EF Core bu ifadeyi SQL'e çevirir; yalnızca gereken sütunlar okunur.</summary>
     public static readonly Expression<Func<TaskItem, TaskResponse>> FromTask = task => new TaskResponse(
@@ -28,5 +29,9 @@ public record TaskResponse(
         task.Status,
         task.CreatedAt,
         task.StartedAt,
-        task.CompletedAt);
+        task.CompletedAt,
+        task.SubTasks
+            .OrderBy(s => s.Id)
+            .Select(s => new SubTaskResponse(s.Id, s.Title, s.IsCompleted))
+            .ToList());
 }
