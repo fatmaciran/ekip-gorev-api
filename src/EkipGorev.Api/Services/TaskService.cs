@@ -57,10 +57,12 @@ public class TaskService(AppDbContext db, TimeProvider clock)
     public async Task<TaskResponse> UpdateAsync(int id, SaveTaskRequest request, CancellationToken ct)
     {
         var task = await db.Tasks.FindTaskAsync(id, ct);
-        await EnsureAssigneeExistsAsync(request.AssigneeId!.Value, ct);
+        var assigneeId = request.AssigneeId!.Value;
+        await EnsureAssigneeExistsAsync(assigneeId, ct);
+        var otherActiveTasks = await db.Tasks.CountOtherActiveTasksAsync(assigneeId, id, ct);
 
         task.UpdateDetails(request.Title, request.Description, request.Priority!.Value, request.DueDate!.Value);
-        task.AssignTo(request.AssigneeId.Value);
+        task.AssignTo(assigneeId, otherActiveTasks);
         await db.SaveChangesAsync(ct);
 
         return await GetAsync(id, ct);

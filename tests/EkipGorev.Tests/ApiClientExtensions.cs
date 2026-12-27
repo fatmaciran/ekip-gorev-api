@@ -32,6 +32,16 @@ public static class ApiClientExtensions
     public static Task<HttpResponseMessage> CompleteSubTaskAsync(this HttpClient client, int taskId, int subTaskId) =>
         client.PostAsync($"/api/tasks/{taskId}/subtasks/{subTaskId}/complete", null);
 
+    public static Task<HttpResponseMessage> ChangeStatusAsync(this HttpClient client, int taskId, string status) =>
+        client.PatchAsJsonAsync($"/api/tasks/{taskId}/status", new { status });
+
+    public static async Task<int> CreateActiveTaskAsync(this HttpClient manager, int assigneeId)
+    {
+        var id = await manager.CreateTaskAsync(assigneeId);
+        Assert.Equal(HttpStatusCode.OK, (await manager.ChangeStatusAsync(id, "InProgress")).StatusCode);
+        return id;
+    }
+
     public static Task<JsonElement> ReadJsonAsync(this HttpResponseMessage response) =>
         response.Content.ReadFromJsonAsync<JsonElement>();
 

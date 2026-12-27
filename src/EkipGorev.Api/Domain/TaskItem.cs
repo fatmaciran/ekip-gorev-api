@@ -4,6 +4,7 @@ public class TaskItem
 {
     public const int TitleMaxLength = 200;
     public const int DescriptionMaxLength = 2000;
+    public const int MaxActiveTasksPerUser = 3;
 
     private readonly List<SubTask> _subTasks = [];
     private readonly List<StatusChange> _statusChanges = [];
@@ -47,9 +48,55 @@ public class TaskItem
         DueDate = dueDate;
     }
 
-    public void AssignTo(int assigneeId)
+    /// <param name="assigneeId">Görevin yeni sahibi.</param>
+    /// <param name="otherActiveTasks">Yeni sahibinin, bu görev dışında In Progress durumundaki görev sayısı.</param>
+    public void AssignTo(int assigneeId, int otherActiveTasks)
     {
+        if (assigneeId == AssigneeId)
+        {
+            return;
+        }
+
+        if (Status == TaskItemStatus.InProgress)
+        {
+            EnsureActiveTaskLimit(otherActiveTasks);
+        }
+
         AssigneeId = assigneeId;
+    }
+
+    /// <param name="newStatus">Geçilmek istenen durum.</param>
+    /// <param name="actor">Değişikliği yapan kullanıcı.</param>
+    /// <param name="otherActiveTasks">Atanan kişinin, bu görev dışında In Progress durumundaki görev sayısı.</param>
+    /// <param name="now">Değişikliğin zamanı (UTC).</param>
+    public void ChangeStatus(TaskItemStatus newStatus, User actor, int otherActiveTasks, DateTime now)
+    {
+        if (actor.Id != AssigneeId && !actor.IsManager)
+        {
+            throw new DomainException(ErrorKind.Forbidden, "status_change_forbidden",
+                "Görevin durumunu yalnızca atandığı kişi veya bir yönetici değiştirebilir.");
+        }
+
+        switch (Status, newStatus)
+        {
+            case (TaskItemStatus.ToDo, TaskItemStatus.InProgress):
+                EnsureActiveTaskLimit(otherActiveTasks);
+                StartedAt = now;
+                break;
+
+            case (TaskItemStatus.InProgress, TaskItemStatus.Done):
+                EnsureSubTasksCompleted();
+                CompletedAt = now;
+                break;
+
+            default:
+                throw new DomainException(ErrorKind.Conflict, "invalid_status_transition",
+                    $"Görev {Status} durumundan {newStatus} durumuna geçirilemez. " +
+                    "Durum yalnızca ToDo, InProgress, Done sırasıyla ve birer adım ilerler.");
+        }
+
+        _statusChanges.Add(new StatusChange(actor.Id, Status, newStatus, now));
+        Status = newStatus;
     }
 
     public SubTask AddSubTask(string title)
@@ -74,5 +121,25 @@ public class TaskItem
 
         subTask.Complete();
         return subTask;
+    }
+
+    private static void EnsureActiveTaskLimit(int otherActiveTasks)
+    {
+        if (otherActiveTasks >= MaxActiveTasksPerUser)
+        {
+            throw new DomainException(ErrorKind.Conflict, "active_task_limit_reached",
+                $"Atanan kişinin zaten {otherActiveTasks} aktif görevi var. " +
+                $"Bir kullanıcının aynı anda en fazla {MaxActiveTasksPerUser} görevi InProgress olabilir.");
+        }
+    }
+
+    private void EnsureSubTasksCompleted()
+    {
+        var openCount = _subTasks.Count(s => !s.IsCompleted);
+        if (openCount > 0)
+        {
+            throw new DomainException(ErrorKind.Conflict, "open_subtasks",
+                $"Görev tamamlanamaz: {_subTasks.Count} alt görevden {openCount} tanesi henüz tamamlanmadı.");
+        }
     }
 }

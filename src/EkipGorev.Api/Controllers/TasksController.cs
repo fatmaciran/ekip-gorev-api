@@ -6,7 +6,7 @@ namespace EkipGorev.Api.Controllers;
 
 [ApiController]
 [Route("api/tasks")]
-public class TasksController(TaskService tasks) : ControllerBase
+public class TasksController(TaskService tasks, TaskStatusService taskStatus) : ControllerBase
 {
     /// <summary>Görevleri sayfalı listeler; duruma ve atanan kişiye göre filtrelenebilir.</summary>
     [HttpGet]
@@ -39,4 +39,17 @@ public class TasksController(TaskService tasks) : ControllerBase
         await tasks.DeleteAsync(id, ct);
         return NoContent();
     }
+
+    /// <summary>Görevi bir sonraki duruma ilerletir. Yalnızca atanan kişi veya bir yönetici yapabilir.</summary>
+    [HttpPatch("{id:int}/status")]
+    public async Task<TaskResponse> ChangeStatus(int id, ChangeStatusRequest request, CancellationToken ct)
+    {
+        await taskStatus.ChangeAsync(id, request.Status!.Value, ct);
+        return await tasks.GetAsync(id, ct);
+    }
+
+    /// <summary>Görevin durum geçmişi: kim, ne zaman, hangi durumdan hangi duruma.</summary>
+    [HttpGet("{id:int}/status-changes")]
+    public Task<List<StatusChangeResponse>> GetStatusChanges(int id, CancellationToken ct) =>
+        taskStatus.GetHistoryAsync(id, ct);
 }
