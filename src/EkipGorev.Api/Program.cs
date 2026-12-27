@@ -14,6 +14,7 @@ builder.Services.AddScoped<CurrentUser>();
 builder.Services.AddScoped<TaskService>();
 builder.Services.AddScoped<TaskStatusService>();
 builder.Services.AddScoped<SubTaskService>();
+builder.Services.AddScoped<WorkloadReportService>();
 builder.Services.AddSingleton(TimeProvider.System);
 
 builder.Services.AddControllers().AddJsonOptions(options =>
