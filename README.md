@@ -4,6 +4,8 @@ Küçük bir yazılım ekibinin görevlerini takip ettiği REST API. Görevler T
 
 C# / .NET 8 Web API, Entity Framework Core ve SQLite kullanır. Tasarım kararları ve nedenleri: [KARARLAR.md](KARARLAR.md)
 
+> .NET'i ilk kez bu projede kullandım.
+
 ## Kurulum
 
 Gereken tek şey [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0). Veritabanı sunucusu gerekmez.
