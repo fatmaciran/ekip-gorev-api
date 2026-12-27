@@ -1,5 +1,6 @@
 using EkipGorev.Api.Domain;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Storage;
 
 namespace EkipGorev.Api.Data;
 
@@ -9,6 +10,13 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<TaskItem> Tasks => Set<TaskItem>();
     public DbSet<SubTask> SubTasks => Set<SubTask>();
     public DbSet<StatusChange> StatusChanges => Set<StatusChange>();
+
+    /// <summary>
+    /// "Oku, kuralı denetle, yaz" adımlarını bölünmez yapar. SQLite sağlayıcısı transaction'ı BEGIN IMMEDIATE ile
+    /// açar; yazma kilidi okumadan önce alındığı için ikinci istek, birincinin sonucunu görmeden karar veremez.
+    /// </summary>
+    public Task<IDbContextTransaction> BeginWriteTransactionAsync(CancellationToken ct) =>
+        Database.BeginTransactionAsync(ct);
 
     protected override void ConfigureConventions(ModelConfigurationBuilder configuration)
     {

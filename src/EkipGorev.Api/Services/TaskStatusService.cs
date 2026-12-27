@@ -10,11 +10,13 @@ public class TaskStatusService(AppDbContext db, CurrentUser currentUser, TimePro
 {
     public async Task ChangeAsync(int taskId, TaskItemStatus newStatus, CancellationToken ct)
     {
+        await using var transaction = await db.BeginWriteTransactionAsync(ct);
         var task = await db.Tasks.Include(t => t.SubTasks).FindTaskAsync(taskId, ct);
         var otherActiveTasks = await db.Tasks.CountOtherActiveTasksAsync(task.AssigneeId, taskId, ct);
 
         task.ChangeStatus(newStatus, currentUser.User, otherActiveTasks, clock.GetUtcNow().UtcDateTime);
         await db.SaveChangesAsync(ct);
+        await transaction.CommitAsync(ct);
     }
 
     public async Task<List<StatusChangeResponse>> GetHistoryAsync(int taskId, CancellationToken ct)
