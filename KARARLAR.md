@@ -61,6 +61,7 @@ Bu hacimde standart indeks de yeterliydi; yeni indeks süreyi biraz daha düşü
 ## Ek özellikler
 
 - **Eşzamanlılık koruması:** Yukarıdaki çözüm kodlandı ve `ConcurrencyTests` ile sınanıyor. Kazancı, 3 görev sınırının yalnızca tek tek gelen isteklerde değil, her durumda geçerli olması. Bedeli, bu işlemlerin sıraya girmesi.
+- **GitHub Actions:** Her gönderimde testler boş bir Linux makinesinde çalışır. Windows'ta geliştirdiğim projenin temiz bir bilgisayarda ve başka bir işletim sisteminde de yalnızca .NET SDK ile derlendiğini gösteriyor.
 
 ## Belgede belirtilmeyen durumlar
 
