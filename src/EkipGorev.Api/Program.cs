@@ -1,6 +1,7 @@
 using System.Text.Json.Serialization;
 using EkipGorev.Api.Data;
 using EkipGorev.Api.Infrastructure;
+using EkipGorev.Api.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
@@ -10,10 +11,12 @@ builder.Services.AddDbContext<AppDbContext>((services, options) =>
     options.UseSqlite(services.GetRequiredService<IConfiguration>().GetConnectionString("Default")));
 
 builder.Services.AddScoped<CurrentUser>();
+builder.Services.AddScoped<TaskService>();
+builder.Services.AddSingleton(TimeProvider.System);
 
 builder.Services.AddControllers().AddJsonOptions(options =>
 {
-    options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter());
+    options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter(allowIntegerValues: false));
 
     // Tanınmayan alanlar sessizce yok sayılmaz; örneğin görev güncellerken gönderilen "status" reddedilir.
     options.JsonSerializerOptions.UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow;

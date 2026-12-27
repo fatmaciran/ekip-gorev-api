@@ -38,4 +38,17 @@ public class TaskItem
         DueDate = dueDate;
         CreatedAt = createdAt;
     }
+
+    public void UpdateDetails(string title, string? description, TaskPriority priority, DateOnly dueDate)
+    {
+        Title = title;
+        Description = description;
+        Priority = priority;
+        DueDate = dueDate;
+    }
+
+    public void AssignTo(int assigneeId)
+    {
+        AssigneeId = assigneeId;
+    }
 }

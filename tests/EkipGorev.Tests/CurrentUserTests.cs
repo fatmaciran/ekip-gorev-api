@@ -25,9 +25,7 @@ public sealed class CurrentUserTests : IDisposable
 
         var response = await client.GetAsync("/api/users");
 
-        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
-        var error = await response.Content.ReadFromJsonAsync<JsonElement>();
-        Assert.Equal(expectedCode, error.GetProperty("code").GetString());
+        await response.AssertErrorAsync(HttpStatusCode.Unauthorized, expectedCode);
     }
 
     [Fact]
